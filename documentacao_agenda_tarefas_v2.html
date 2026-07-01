@@ -1,0 +1,393 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Documentação Técnica e Funcional - Aplicativo de Agenda e Tarefas</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 20mm 15mm;
+            background-color: #ffffff;
+            @bottom-right {
+                content: counter(page);
+                font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+                font-size: 9pt;
+                color: #718096;
+            }
+            @bottom-left {
+                content: "Documentação do Projeto - Agenda e Tarefas";
+                font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+                font-size: 9pt;
+                color: #718096;
+            }
+        }
+        
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            color: #2d3748;
+            line-height: 1.6;
+            font-size: 10.5pt;
+            margin: 0;
+            padding: 0;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        /* Capa / Primeiro Bloco */
+        .cover {
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 25px;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 24pt;
+            color: #1a365d;
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 13pt;
+            color: #4a5568;
+            margin-bottom: 25px;
+            font-style: italic;
+        }
+
+        h2 {
+            font-size: 15pt;
+            color: #2b6cb0;
+            margin-top: 35px;
+            margin-bottom: 15px;
+            border-left: 4px solid #2b6cb0;
+            padding-left: 10px;
+            page-break-after: avoid;
+        }
+
+        h3 {
+            font-size: 12pt;
+            color: #2d3748;
+            margin-top: 20px;
+            margin-bottom: 8px;
+            page-break-after: avoid;
+        }
+
+        p {
+            margin-top: 0;
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        .summary-box {
+            background-color: #f7fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .summary-box p {
+            margin-last-child: 0;
+            font-size: 11pt;
+            color: #2d3748;
+        }
+
+        ul, ol {
+            margin-top: 0;
+            margin-bottom: 20px;
+            padding-left: 25px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        .feature-card {
+            background-color: #fff;
+            border: 1px solid #edf2f7;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+            page-break-inside: avoid;
+        }
+
+        .feature-card h4 {
+            margin-top: 0;
+            margin-bottom: 5px;
+            color: #2b6cb0;
+            font-size: 11pt;
+        }
+
+        .explanation {
+            font-size: 9.5pt;
+            color: #4a5568;
+            background-color: #ebf8ff;
+            padding: 8px 12px;
+            border-left: 3px solid #3182ce;
+            margin-top: 5px;
+            border-radius: 0 4px 4px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            margin-bottom: 25px;
+            font-size: 10pt;
+        }
+
+        th, td {
+            border: 1px solid #e2e8f0;
+            padding: 10px 12px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #2b6cb0;
+            color: white;
+            font-weight: bold;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f7fafc;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 6px;
+            font-size: 8.5pt;
+            font-weight: bold;
+            border-radius: 4px;
+            color: white;
+        }
+
+        .badge-alta { background-color: #e53e3e; }
+        .badge-media { background-color: #dd6b20; }
+        .badge-baixa { background-color: #3182ce; }
+
+        .tech-tag {
+            background-color: #edf2f7;
+            color: #4a5568;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 9pt;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Bloco de Introdução / Capa Integrada -->
+    <div class="cover">
+        <h1>Documentação de Escopo e Requisitos</h1>
+        <div class="subtitle">Aplicativo de Agenda e Tarefas — Sistema de Organização Pessoal</div>
+        <p><strong>Autores do Projeto:</strong> Arthur Dias &amp; Gabriel Henrique</p>
+        <p><strong>Data:</strong> 11 de Junho de 2026 | <strong>Status:</strong> Definição de Escopo</p>
+    </div>
+
+    <h2>Resumo do Projeto</h2>
+    <div class="summary-box">
+        <p>O projeto consiste no desenvolvimento de um site de agenda e organização pessoal, criado para ajudar os usuários a gerenciar suas tarefas e compromissos do dia a dia de forma simples e prática. A plataforma permite cadastrar tarefas, agendar eventos, organizar atividades por categorias e acompanhar os compromissos em um calendário.</p>
+        <p>O sistema contará com cadastro e login de usuários, garantindo que cada pessoa tenha acesso às suas próprias informações. Além disso, terá uma interface moderna, intuitiva e responsiva, funcionando tanto em computadores quanto em dispositivos móveis.</p>
+        <p>O principal objetivo do projeto é oferecer uma ferramenta acessível para melhorar a organização pessoal, auxiliando estudantes, trabalhadores e qualquer pessoa que deseje planejar melhor sua rotina e aumentar sua produtividade.</p>
+    </div>
+
+    <h2>1. Objetivo Geral do Sistema</h2>
+    <p>O objetivo central do aplicativo é centralizar a gestão do tempo e das obrigações diárias de um indivíduo em um único ecossistema digital. Ao unificar um calendário dinâmico e uma lista de afazeres categorizada, a aplicação elimina a necessidade de múltiplas ferramentas textuais ou analógicas, potencializando o foco e a eficiência do usuário final.</p>
+    <div class="explanation">
+        <strong>O que isso significa?</strong> O site funcionará como um painel de controle para a sua rotina. Em vez de usar um caderno para anotar tarefas e o celular para olhar os horários, você fará tudo no mesmo lugar de forma automatizada.
+    </div>
+
+    <h2>2. Funcionalidades Detalhadas</h2>
+
+    <h3>2.1. Controle de Usuários (Autenticação)</h3>
+    <p>Para que o sistema seja seguro e individualizado, os seguintes módulos de acesso serão implementados:</p>
+    
+    <div class="feature-card">
+        <h4>• Cadastro de Usuário</h4>
+        <p>Permite a criação de uma nova conta utilizando e-mail e senha segura.</p>
+        <div class="explanation">
+            <strong>Para que serve:</strong> Cria o seu espaço exclusivo no site. Ninguém mais terá acesso aos seus compromissos e dados inseridos.
+        </div>
+    </div>
+
+    <div class="feature-card">
+        <h4>• Login / Autenticação</h4>
+        <p>Validação das credenciais do usuário para liberação do acesso à plataforma.</p>
+        <div class="explanation">
+            <strong>Para que serve:</strong> A porta de entrada do site. Garante que só você consiga visualizar sua agenda ao digitar sua senha secreta.
+        </div>
+    </div>
+
+    <div class="feature-card">
+        <h4>• Recuperação de Senha</h4>
+        <p>Mecanismo automático de envio de link de redefinição de acesso caso o usuário esqueça a senha.</p>
+        <div class="explanation">
+            <strong>Para que serve:</strong> Se você esquecer a senha, poderá clicar num botão para receber um e-mail com instruções seguras para criar uma nova senha.
+        </div>
+    </div>
+
+    <h3>2.2. Módulo de Agenda (Calendário)</h3>
+    <p>O coração visual do aplicativo. Responsável pelo agendamento cronológico de eventos e compromissos com horários fixos.</p>
+
+    <div class="feature-card">
+        <h4>• Visualização Flexível (Diária, Semanal e Mensal)</h4>
+        <p>Alternância de layouts para visualização das atividades sob diferentes perspectivas de tempo.</p>
+        <div class="explanation">
+            <strong>Para que serve:</strong> Você escolhe como quer ver seu tempo: focar apenas nas próximas horas (dia), planejar os próximos dias (semana) ou ter um panorama geral do mês inteiro.
+        </div>
+    </div>
+
+    <div class="feature-card">
+        <h4>• Gestão de Eventos (Criar, Editar e Excluir)</h4>
+        <p>Operações completas para manipulação de registros de compromissos no calendário.</p>
+        <div class="explanation">
+            <strong>Para que serve:</strong> Permite adicionar uma consulta médica, mudar o horário de uma reunião que foi adiada ou apagar um evento que foi cancelado.
+        </div>
+    </div>
+
+    <div class="feature-card">
+        <h4>• Definição de Data e Horário</h4>
+        <p>Vinculação precisa de início e fim de cada evento, evitando choque de horários na grade do calendário.</p>
+        <div class="explanation">
+            <strong>Para que serve:</strong> Evita esquecimentos ao marcar exatamente o dia e o horário em que o compromisso vai acontecer.
+        </div>
+    </div>
+
+    <h3>2.3. Módulo de Tarefas (To-Do List)</h3>
+    <p>Dedicado a atividades que precisam ser executadas, mas que funcionam como uma lista de verificação, possuindo prazos e níveis de urgência.</p>
+
+    <div class="feature-card">
+        <h4>• Ciclo de Vida da Tarefa (Criar, Editar, Excluir e Concluir)</h4>
+        <p>Inserção de itens de ação e a respectiva marcação de sucesso ("check") quando finalizados.</p>
+        <div class="explanation">
+            <strong>Para que serve:</strong> Escrever o que precisa fazer e, ao terminar, clicar na caixinha para riscar a tarefa da lista, dando uma sensação clara de progresso.
+        </div>
+    </div>
+
+    <div class="feature-card">
+        <h4>• Definição de Prioridades</h4>
+        <p>Classificação de urgência para triagem visual imediata das obrigações.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Nível de Prioridade</th>
+                    <th>Comportamento Visual Esperado</th>
+                    <th>Indicação de Uso</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><span class="badge badge-alta">Alta</span></td>
+                    <td>Destaque em cor vermelha ou Alerta</td>
+                    <td>Tarefas críticas com prazos estritos ou graves consequências se atrasadas.</td>
+                </tr>
+                <tr>
+                    <td><span class="badge badge-media">Média</span></td>
+                    <td>Destaque em cor laranja ou Amarela</td>
+                    <td>Atividades importantes da rotina diária, mas com flexibilidade de execução.</td>
+                </tr>
+                <tr>
+                    <td><span class="badge badge-baixa">Baixa</span></td>
+                    <td>Destaque em cor azul ou Cinza</td>
+                    <td>Lembretes gerais e ideias sem impacto imediato no fluxo de trabalho.</td>
+                </tr>
+            </tbody>
+        </table>
+        <div class="explanation">
+            <strong>Para que serve:</strong> Colore as tarefas de vermelho, laranja ou azul para você saber imediatamente o que deve ser feito primeiro.
+        </div>
+    </div>
+
+    <div class="feature-card">
+        <h4>• Data de Vencimento (Deadline)</h4>
+        <p>Atribuição de um dia limite para a entrega ou encerramento da atividade listada.</p>
+        <div class="explanation">
+            <strong>Para que serve:</strong> Define a data final de entrega para o sistema avisar se a tarefa está próxima de vencer ou já está atrasada.
+        </div>
+    </div>
+
+    <h3>2.4. Organização por Categorias</h3>
+    <p>Para segmentar a vida pessoal e profissional, evitando a mistura de tópicos distintos em uma mesma tela. O sistema contará por padrão com as seguintes divisões:</p>
+    
+    <ul>
+        <li><strong>Estudos:</strong> Focado em matérias, revisões, entregas de trabalhos acadêmicos e períodos de provas.</li>
+        <li><strong>Trabalho:</strong> Reuniões corporativas, entregas de demandas, projetos profissionais e expedientes.</li>
+        <li><strong>Academia:</strong> Registro e horários de treinos físicos, cuidados com a saúde e atividades esportivas.</li>
+        <li><strong>Pessoal:</strong> Pagamento de contas domésticas, lazer, compras do mercado e compromissos familiares.</li>
+    </ul>
+    <div class="explanation">
+        <strong>O que isso significa?</strong> É como usar pastas coloridas ou etiquetas. Você separa suas obrigações do trabalho das suas atividades físicas ou de lazer, mantendo a mente organizada e focada no momento certo.
+    </div>
+
+    <h2>3. Dashboard (Painel de Controle Principal)</h2>
+    <p>A tela inicial que o usuário visualiza imediatamente após efetuar o login. Centraliza os dados mais urgentes em formato de blocos dinâmicos informativos:</p>
+
+    <ul>
+        <li><strong>Tarefas Pendentes:</strong> Contador e listagem rápida de atividades que ainda precisam ser realizadas.</li>
+        <li><strong>Tarefas Concluídas:</strong> Histórico visual de tudo o que já foi finalizado no período atual.</li>
+        <li><strong>Compromissos do Dia:</strong> Linha do tempo exibindo apenas o que ocorrerá na data de hoje.</li>
+        <li><strong>Próximos Eventos:</strong> Uma prévia dos dias subsequentes, antecipando os compromissos futuros mais próximos.</li>
+    </ul>
+    <div class="explanation">
+        <strong>O que isso significa?</strong> É o resumo da sua vida ao entrar no site. Num único relance você sabe o que tem para fazer hoje, o que está pendente de ontem e o que vem pela frente nos próximos dias, sem ter que procurar de tela em tela.
+    </div>
+
+    <h2>4. Experiência de Interface e Design</h2>
+    <p>A interface do usuário (UI) segue filosofias modernas de design aplicadas a produtos de software líderes de mercado, como <em>Google Calendar</em> e <em>Todoist</em>.</p>
+
+    <ul>
+        <li><strong>Design Moderno e Minimalista:</strong> Telas limpas, sem poluição visual, espaçamentos generosos que facilitam a leitura rápida e foco total na informação essencial.</li>
+        <li><strong>Modo Claro e Escuro (Light/Dark Mode):</strong> Possibilidade de alterar as cores do site. O modo claro é ideal para ambientes abertos e iluminados, enquanto o modo escuro reduz a fadiga visual durante o uso noturno.</li>
+        <li><strong>Responsividade Total:</strong> O layout se adapta dinamicamente ao tamanho da tela. Funciona com perfeita usabilidade tanto em monitores de computadores de mesa (desktops) quanto nas telas verticais de smartphones e tablets.</li>
+        <li><strong>Navegação Simples:</strong> Menus intuitivos de cliques rápidos, garantindo que qualquer ação (como criar uma tarefa) seja feita em pouquíssimos passos.</li>
+    </ul>
+
+    <h2>5. Arquitetura de Banco de Dados e Tecnologia</h2>
+    <p>Para garantir a estabilidade, velocidade e proteção dos dados dos clientes, a plataforma utilizará o ecossistema <strong class="tech-tag">Supabase</strong> como infraestrutura principal de nuvem (Backend-as-a-Service).</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Módulo do Banco (Supabase)</th>
+                <th>Finalidade Prática no Sistema</th>
+                <th>Garantias Tecnológicas</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Autenticação (Auth)</strong></td>
+                <td>Validação segura de e-mails, senhas e envio de links de redefinição.</td>
+                <td>Criptografia avançada de senhas de padrão bancário.</td>
+            </tr>
+            <tr>
+                <td><strong>Tabela de Usuários</strong></td>
+                <td>Armazenamento do perfil, preferências (ex: modo escuro) e ID único de cada pessoa.</td>
+                <td>Isolamento completo de dados entre contas diferentes.</td>
+            </tr>
+            <tr>
+                <td><strong>Tabela de Tarefas</strong></td>
+                <td>Registro de títulos, descrições, prazos, prioridades e estados de conclusão.</td>
+                <td>Salvamento em tempo real para evitar perdas de dados.</td>
+            </tr>
+            <tr>
+                <td><strong>Tabela de Compromissos</strong></td>
+                <td>Salvamento das datas, horários de início/fim e detalhes dos eventos do calendário.</td>
+                <td>Sincronização imediata com os layouts diários, semanais e mensais.</td>
+            </tr>
+        </tbody>
+    </table>
+    <div class="explanation">
+        <strong>O que isso significa?</strong> O Supabase é o "cofre" digital na internet onde o site guarda as informações. Ele garante que tudo o que você digitar fique salvo com segurança e não suma quando você fechar o navegador ou desligar o aparelho.
+    </div>
+
+    <h2>6. Resultado Esperado</h2>
+    <p>Ao término do desenvolvimento, o cliente receberá uma aplicação web de alta performance, 100% funcional e pronta para uso comercial ou pessoal. O ecossistema entregará uma experiência fluida onde criar uma conta, gerenciar o tempo através de um calendário moderno e ticar as tarefas cumpridas se tornará um processo natural, simples e altamente produtivo.</p>
+
+</body>
+</html>
