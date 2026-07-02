@@ -1,0 +1,344 @@
+import { useEffect, useState } from 'react';
+import { supabase } from '../lib/supabase';
+import { useAuth } from '../context/AuthContext';
+import { Task, Appointment, Category } from '../types/database';
+import {
+  CheckCircle2,
+  Clock,
+  CalendarDays,
+  Circle,
+  BookOpen,
+  Briefcase,
+  Dumbbell,
+  User,
+  ChevronRight,
+} from 'lucide-react';
+
+const iconMap: Record<string, ReactNode> = {
+  BookOpen: <BookOpen className="w-4 h-4" />,
+  Briefcase: <Briefcase className="w-4 h-4" />,
+  Dumbbell: <Dumbbell className="w-4 h-4" />,
+  User: <User className="w-4 h-4" />,
+};
+
+import { ReactNode } from 'react';
+
+export function Dashboard() {
+  const { user } = useAuth();
+  const [pendingTasks, setPendingTasks] = useState<Task[]>([]);
+  const [completedTasks, setCompletedTasks] = useState<Task[]>([]);
+  const [todayAppointments, setTodayAppointments] = useState<Appointment[]>([]);
+  const [upcomingAppointments, setUpcomingAppointments] = useState<Appointment[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (user) {
+      fetchData();
+    }
+  }, [user]);
+
+  const fetchData = async () => {
+    setLoading(true);
+    const today = new Date().toISOString().split('T')[0];
+
+    const [tasksRes, completedRes, todayApptRes, upcomingApptRes, categoriesRes] =
+      await Promise.all([
+        supabase
+          .from('tasks')
+          .select('*, category:categories(*)')
+          .eq('user_id', user!.id)
+          .eq('completed', false)
+          .order('due_date', { ascending: true })
+          .limit(5),
+        supabase
+          .from('tasks')
+          .select('*, category:categories(*)')
+          .eq('user_id', user!.id)
+          .eq('completed', true)
+          .order('updated_at', { ascending: false })
+          .limit(5),
+        supabase
+          .from('appointments')
+          .select('*, category:categories(*)')
+          .eq('user_id', user!.id)
+          .eq('appointment_date', today)
+          .order('appointment_time', { ascending: true }),
+        supabase
+          .from('appointments')
+          .select('*, category:categories(*)')
+          .eq('user_id', user!.id)
+          .gt('appointment_date', today)
+          .order('appointment_date', { ascending: true })
+          .limit(5),
+      ]);
+
+    setPendingTasks(tasksRes.data || []);
+    setCompletedTasks(completedRes.data || []);
+    setTodayAppointments(todayApptRes.data || []);
+    setUpcomingAppointments(upcomingApptRes.data || []);
+    setLoading(false);
+  };
+
+  const formatTime = (time: string) => {
+    const [hours, minutes] = time.split(':');
+    return `${hours}:${minutes}`;
+  };
+
+  const formatDate = (date: string) => {
+    const d = new Date(date + 'T12:00:00');
+    const today = new Date();
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+
+    if (d.toDateString() === today.toDateString()) return 'Hoje';
+    if (d.toDateString() === tomorrow.toDateString()) return 'Amanhã';
+
+    return d.toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' });
+  };
+
+  const toggleTask = async (task: Task) => {
+    await supabase
+      .from('tasks')
+      .update({ completed: !task.completed, updated_at: new Date().toISOString() })
+      .eq('id', task.id);
+    fetchData();
+  };
+
+  if (loading) {
+    return (
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-6">
+        {[1, 2, 3, 4].map((i) => (
+          <div
+            key={i}
+            className="h-48 rounded-xl bg-white dark:bg-slate-800 animate-pulse shadow-sm"
+          />
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4 lg:space-y-6">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
+        <StatCard
+          icon={<Clock className="w-5 h-5" />}
+          label="Tarefas Pendentes"
+          value={pendingTasks.length}
+          color="blue"
+        />
+        <StatCard
+          icon={<CheckCircle2 className="w-5 h-5" />}
+          label="Concluídas"
+          value={completedTasks.length}
+          color="green"
+        />
+        <StatCard
+          icon={<CalendarDays className="w-5 h-5" />}
+          label="Compromissos Hoje"
+          value={todayAppointments.length}
+          color="amber"
+        />
+        <StatCard
+          icon={<ChevronRight className="w-5 h-5" />}
+          label="Próximos Eventos"
+          value={upcomingAppointments.length}
+          color="teal"
+        />
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6">
+        <div className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
+          <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+            <h3 className="font-semibold text-slate-800 dark:text-white flex items-center gap-2">
+              <Clock className="w-5 h-5 text-blue-500" />
+              Tarefas Pendentes
+            </h3>
+            <span className="text-sm text-slate-500 dark:text-slate-400">
+              {pendingTasks.length} itens
+            </span>
+          </div>
+          <div className="divide-y divide-slate-100 dark:divide-slate-700">
+            {pendingTasks.length === 0 ? (
+              <div className="p-8 text-center">
+                <CheckCircle2 className="w-12 h-12 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
+                <p className="text-slate-500 dark:text-slate-400">Nenhuma tarefa pendente</p>
+              </div>
+            ) : (
+              pendingTasks.map((task) => (
+                <button
+                  key={task.id}
+                  onClick={() => toggleTask(task)}
+                  className="w-full px-4 py-3 flex items-start gap-3 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors text-left"
+                >
+                  <Circle className="w-5 h-5 text-slate-400 mt-0.5 flex-shrink-0" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-slate-800 dark:text-white truncate">
+                      {task.title}
+                    </p>
+                    <div className="flex items-center gap-2 mt-1">
+                      {task.category && (
+                        <span
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium"
+                          style={{ backgroundColor: task.category.color + '20', color: task.category.color }}
+                        >
+                          {iconMap[task.category.icon]}
+                          {task.category.name}
+                        </span>
+                      )}
+                      {task.due_date && (
+                        <span className="text-xs text-slate-500 dark:text-slate-400">
+                          {formatDate(task.due_date)}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </button>
+              ))
+            )}
+          </div>
+        </div>
+
+        <div className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
+          <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+            <h3 className="font-semibold text-slate-800 dark:text-white flex items-center gap-2">
+              <CheckCircle2 className="w-5 h-5 text-green-500" />
+              Concluídas Recentemente
+            </h3>
+          </div>
+          <div className="divide-y divide-slate-100 dark:divide-slate-700">
+            {completedTasks.length === 0 ? (
+              <div className="p-8 text-center">
+                <Circle className="w-12 h-12 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
+                <p className="text-slate-500 dark:text-slate-400">Nenhuma tarefa concluída</p>
+              </div>
+            ) : (
+              completedTasks.map((task) => (
+                <button
+                  key={task.id}
+                  onClick={() => toggleTask(task)}
+                  className="w-full px-4 py-3 flex items-start gap-3 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors text-left"
+                >
+                  <CheckCircle2 className="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-slate-500 dark:text-slate-400 line-through truncate">
+                      {task.title}
+                    </p>
+                  </div>
+                </button>
+              ))
+            )}
+          </div>
+        </div>
+
+        <div className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
+          <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+            <h3 className="font-semibold text-slate-800 dark:text-white flex items-center gap-2">
+              <CalendarDays className="w-5 h-5 text-amber-500" />
+              Compromissos de Hoje
+            </h3>
+          </div>
+          <div className="divide-y divide-slate-100 dark:divide-slate-700">
+            {todayAppointments.length === 0 ? (
+              <div className="p-8 text-center">
+                <CalendarDays className="w-12 h-12 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
+                <p className="text-slate-500 dark:text-slate-400">Nenhum compromisso hoje</p>
+              </div>
+            ) : (
+              todayAppointments.map((appt) => (
+                <div key={appt.id} className="px-4 py-3">
+                  <p className="text-sm font-medium text-slate-800 dark:text-white">
+                    {appt.title}
+                  </p>
+                  <div className="flex items-center gap-2 mt-1">
+                    <span className="text-sm text-slate-600 dark:text-slate-300 font-medium">
+                      {formatTime(appt.appointment_time)}
+                    </span>
+                    {appt.category && (
+                      <span
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium"
+                        style={{ backgroundColor: appt.category.color + '20', color: appt.category.color }}
+                      >
+                        {iconMap[appt.category.icon]}
+                        {appt.category.name}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+
+        <div className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
+          <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+            <h3 className="font-semibold text-slate-800 dark:text-white flex items-center gap-2">
+              <ChevronRight className="w-5 h-5 text-teal-500" />
+              Próximos Eventos
+            </h3>
+          </div>
+          <div className="divide-y divide-slate-100 dark:divide-slate-700">
+            {upcomingAppointments.length === 0 ? (
+              <div className="p-8 text-center">
+                <CalendarDays className="w-12 h-12 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
+                <p className="text-slate-500 dark:text-slate-400">Nenhum evento próximo</p>
+              </div>
+            ) : (
+              upcomingAppointments.map((appt) => (
+                <div key={appt.id} className="px-4 py-3">
+                  <p className="text-sm font-medium text-slate-800 dark:text-white">
+                    {appt.title}
+                  </p>
+                  <div className="flex items-center gap-2 mt-1">
+                    <span className="text-sm text-slate-600 dark:text-slate-300 font-medium">
+                      {formatDate(appt.appointment_date)} às {formatTime(appt.appointment_time)}
+                    </span>
+                    {appt.category && (
+                      <span
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium"
+                        style={{ backgroundColor: appt.category.color + '20', color: appt.category.color }}
+                      >
+                        {iconMap[appt.category.icon]}
+                        {appt.category.name}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function StatCard({
+  icon,
+  label,
+  value,
+  color,
+}: {
+  icon: ReactNode;
+  label: string;
+  value: number;
+  color: 'blue' | 'green' | 'amber' | 'teal';
+}) {
+  const colors = {
+    blue: 'from-blue-500 to-blue-600',
+    green: 'from-green-500 to-green-600',
+    amber: 'from-amber-500 to-amber-600',
+    teal: 'from-teal-500 to-teal-600',
+  };
+
+  return (
+    <div className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-4 lg:p-5">
+      <div
+        className={`w-10 h-10 rounded-xl bg-gradient-to-br ${colors[color]} flex items-center justify-center text-white mb-3`}
+      >
+        {icon}
+      </div>
+      <p className="text-2xl lg:text-3xl font-bold text-slate-800 dark:text-white">{value}</p>
+      <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">{label}</p>
+    </div>
+  );
+}

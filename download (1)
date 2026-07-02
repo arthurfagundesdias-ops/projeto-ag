@@ -1,0 +1,24 @@
+-- Add agenda_name column to profiles
+ALTER TABLE profiles ADD COLUMN agenda_name text;
+
+-- Create storage bucket for avatars
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('avatars', 'avatars', true)
+ON CONFLICT (id) DO NOTHING;
+
+-- Storage policy for avatars
+CREATE POLICY "avatar_upload_policy" ON storage.objects
+  FOR INSERT TO authenticated
+  WITH CHECK (bucket_id = 'avatars' AND auth.uid()::text = (storage.foldername(name))[1]);
+
+CREATE POLICY "avatar_read_policy" ON storage.objects
+  FOR SELECT TO authenticated
+  USING (bucket_id = 'avatars');
+
+CREATE POLICY "avatar_update_policy" ON storage.objects
+  FOR UPDATE TO authenticated
+  USING (bucket_id = 'avatars' AND auth.uid()::text = (storage.foldername(name))[1]);
+
+CREATE POLICY "avatar_delete_policy" ON storage.objects
+  FOR DELETE TO authenticated
+  USING (bucket_id = 'avatars' AND auth.uid()::text = (storage.foldername(name))[1]);
